@@ -138,9 +138,9 @@ class BitString {
         return BitString.fromString(this.length + size, str, this.format);
     }
     subString(low, high) {
-        if (low > high || low < 0 || high >= this.length)
+        if (low > high || low < 0 || high > this.length)
             throw new Error(`Bitstring Error : Invalid Substring bounds ${low},${high} on string of length ${this.length}`);
-        return new BitString(high - low + 1, this.value.substring(low, high), this.format);
+        return new BitString(high - low, this.value.substring(low, high), this.format);
     }
 }
 exports.BitString = BitString;

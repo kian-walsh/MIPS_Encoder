@@ -1,17 +1,7 @@
 import { BitString } from "./bitstrings";
+import { MIPS32_INSTR_REFERENCE } from "./mips_instruction_set";
 export type Register = BitString<5>;
 export type Opcode = BitString<6>;
-/**
- * Defines a reference to the MIPS ISA for a specific instruction, such as name, description and opcode.
- */
-export declare class MIPS32_INSTR_REFERENCE {
-    name: string;
-    mnemonic: string;
-    type: "R_TYPE" | "I_TYPE" | "J_TYPE";
-    opcode: BitString<6>;
-    funct?: BitString<6>;
-    constructor(name: string, mnemonic: string, type: "R_TYPE" | "I_TYPE" | "J_TYPE", opcode: string, funct?: string);
-}
 /**
  * Defines an instance of an instruction, with defined values (such as rs, rt or imm)
  */
@@ -21,7 +11,7 @@ export declare abstract class MIPS32_INSTRUCTION_INSTANCE {
      */
     opcode: BitString<6>;
     protected reference: MIPS32_INSTR_REFERENCE | undefined;
-    constructor(op: BitString<6>);
+    constructor(op: BitString<6>, funct?: BitString<6>);
     abstract toString(): string;
 }
 /**
@@ -51,5 +41,5 @@ export declare class MIPS32_J_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTI
 /**
  * Fetch and Decode a MIPS 32 Bit instruction from a 32 character BitStream
  */
-export declare function fromBitString(input: BitString<32>, type: "R_TYPE"): MIPS32_INSTRUCTION_INSTANCE;
+export declare function fromBitString(input: BitString<32>): MIPS32_INSTRUCTION_INSTANCE;
 //# sourceMappingURL=mips_types.d.ts.map

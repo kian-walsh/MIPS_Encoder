@@ -156,8 +156,8 @@ export class BitString<L extends number> {
     }
     
     public subString(low:number, high:number){
-        if(low > high || low < 0 || high >= this.length) throw new Error (`Bitstring Error : Invalid Substring bounds ${low},${high} on string of length ${this.length}`);
-        return new BitString(high - low + 1, this.value.substring(low, high), this.format);
+        if(low > high || low < 0 || high > this.length) throw new Error (`Bitstring Error : Invalid Substring bounds ${low},${high} on string of length ${this.length}`);
+        return new BitString(high - low, this.value.substring(low, high), this.format);
     }
         
 }

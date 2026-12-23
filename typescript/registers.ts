@@ -46,7 +46,7 @@ export function getRegisterString(value:Register | number){
         val = value.toUnsigned().toNumber();
     }
     if(Number.isInteger(val) && val >= 0 && val < 32){
-        return "$" + REGISTERS[val]!
+        return REGISTERS[val]!
     } else {
         console.error(`Cannot Convert ${val} to Register.`)
         return "$UNKNOWN";
