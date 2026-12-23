@@ -1,4 +1,4 @@
-import { BitString } from "./bitstrings";
+import { BitString } from "./bitstrings.js";
 
 
 export class MIPS32_INSTR_REFERENCE{
@@ -25,5 +25,16 @@ export class MIPS32_INSTR_REFERENCE{
 
 export const MIPS_32_INSTRUCTION_SET:MIPS32_INSTR_REFERENCE[] = [
    new MIPS32_INSTR_REFERENCE("add", "add", "R_TYPE", "000000", "100000"),
-   new MIPS32_INSTR_REFERENCE("add immediate", "addi", "I_TYPE", "001000")
+   new MIPS32_INSTR_REFERENCE("add immediate", "addi", "I_TYPE", "001000"),
+   new MIPS32_INSTR_REFERENCE("add immediate unsigned", "addiu", "I_TYPE", "001001"),
+   new MIPS32_INSTR_REFERENCE("add unsigned", "addu", "R_TYPE", "000000", "100001"),
+   new MIPS32_INSTR_REFERENCE("and", "and", "R_TYPE", "000000", "100100"),
+   new MIPS32_INSTR_REFERENCE("and immediate", "andi", "I_TYPE", "001100"),
+   new MIPS32_INSTR_REFERENCE("branch on equals", "beq", "I_TYPE", "000100"),
+   new MIPS32_INSTR_REFERENCE("branch on not equals", "bne", "I_TYPE", "000101"),
+   new MIPS32_INSTR_REFERENCE("jump", "j", "J_TYPE", "000010"),
+   new MIPS32_INSTR_REFERENCE("jump and link", "jal", "J_TYPE", "000011"),
+   new MIPS32_INSTR_REFERENCE("jump register", "jr", "R_TYPE", "000000", "001000"),
+   new MIPS32_INSTR_REFERENCE("load byte unsigned", "lbu", "I_TYPE", "100100")
+   
 ]

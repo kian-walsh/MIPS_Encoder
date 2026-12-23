@@ -1,14 +1,11 @@
-"use strict";
 /**
  * File contains a nice generic bitstring implementation to avoid javascripts horrible, HORRIBLE numbers
  */
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.BitString = void 0;
 // 
 /**
  * Extends the Typescript String class to support Signed and Unsigned Bitstrings of generic length.
  */
-class BitString {
+export class BitString {
     value;
     format;
     length;
@@ -58,9 +55,15 @@ class BitString {
     static fromString(length, str, fmt = "signed") {
         return new BitString(length, str, fmt);
     }
+    /**
+     * Get the length of this bitstring
+     */
     getLength() {
         return this.length;
     }
+    /**
+     * Get the binary value of this bitstring
+     */
     getValue() {
         return this.value;
     }
@@ -84,23 +87,20 @@ class BitString {
             return (parseInt(this.value, 2) << shift) >> shift;
         }
     }
-    /**
-     *
-     * @param other
-     * @returns
-     */
+    /*
     //TODO add SUBTRACT, OR SHIFT LEFT and SHIFT RIGHT
-    and(other) {
+    public and(other: BitString<L>): BitString<L> {
         let result = '';
         for (let i = 0; i < this.length; i++) {
             result += this.value[i] === '1' && other.value[i] === '1' ? '1' : '0';
         }
-        return new BitString(this.length, result, this.format);
+        return new BitString<L>(this.length, result, this.format);
     }
-    add(other) {
+    public add(other: BitString<L>): BitString<L> {
         let result = this.toNumber() + other.toNumber();
-        return new BitString(this.length, result, this.format);
+        return new BitString<L>(this.length, result, this.format)
     }
+    */
     /**
      * Cast BitString to unsigned varient.
      */
@@ -114,7 +114,7 @@ class BitString {
         return new BitString(this.length, this.value, "signed");
     }
     /**
-     * Extends BitString out by size places, substituting leading '0's into the most significance digits
+     * Extends BitString out by size places, substituting leading '0's into the most significance digits.
      */
     extend(size) {
         if (this.format == "signed")
@@ -126,6 +126,9 @@ class BitString {
         str += this.value;
         return new BitString(this.length + size, str, this.format);
     }
+    /**
+     * Extend Bitstring out size places, substituing leading digits with whichever was the most significant digit.
+     */
     signExtend(size) {
         if (this.format == "unsigned")
             console.warn(`Signed Extention used on Unsigned Integer. 'extend()' strongly recommended instead`);
@@ -137,11 +140,18 @@ class BitString {
         str += this.value;
         return BitString.fromString(this.length + size, str, this.format);
     }
+    /**
+     * Split a BitString into component substring between low and hi. Functions like `substring()`
+     */
     subString(low, high) {
         if (low > high || low < 0 || high > this.length)
             throw new Error(`Bitstring Error : Invalid Substring bounds ${low},${high} on string of length ${this.length}`);
         return new BitString(high - low, this.value.substring(low, high), this.format);
     }
+    static fromHex(input, size, fmt = "signed") {
+        if (!/^(0x|0X)?[0-9A-Fa-f]+$/.test(input))
+            throw new Error(`Bitstring Error : Invalid hex input ${input}`);
+        return new BitString(size, parseInt(input.toLowerCase(), 16).toString(2).padStart(size, '0'), fmt);
+    }
 }
-exports.BitString = BitString;
 //# sourceMappingURL=bitstrings.js.map

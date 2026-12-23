@@ -1,28 +1,30 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.MIPS32_J_TYPE_INSTRUCTION_INSTANCE = exports.MIPS32_I_TYPE_INSTRUCTION_INSTANCE = exports.MIPS32_R_TYPE_INSTRUCTION_INSTANCE = exports.MIPS32_INSTRUCTION_INSTANCE = void 0;
-exports.fromBitString = fromBitString;
-const mips_instruction_set_1 = require("./mips_instruction_set");
-const registers_1 = require("./registers");
+import { BitString } from "./bitstrings.js";
+import { MIPS_32_INSTRUCTION_SET } from "./mips_instruction_set.js";
+import { getRegisterString } from "./registers.js";
 /**
  * Defines an instance of an instruction, with defined values (such as rs, rt or imm)
  */
-class MIPS32_INSTRUCTION_INSTANCE {
+export class MIPS32_INSTRUCTION_INSTANCE {
     /**
      * 6-character bitstring representing the opcode of this instruction
      */
     opcode;
+    /**
+     * Reference to the entry in the MIPS ISA for this specific instruction
+     */
     reference;
+    /**
+     * Construct the basic structure of a MIPS instruction.
+     */
     constructor(op, funct) {
         this.opcode = op;
         this.reference = getReference(op, funct);
     }
 }
-exports.MIPS32_INSTRUCTION_INSTANCE = MIPS32_INSTRUCTION_INSTANCE;
 /**
  * Respesentation of a specficic MIPS R_TYPE Instruction
  */
-class MIPS32_R_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
+export class MIPS32_R_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
     rs;
     rt;
     rd;
@@ -37,11 +39,18 @@ class MIPS32_R_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
         this.funct = funct;
     }
     toString() {
-        return `${this.reference?.mnemonic.toUpperCase()} $${(0, registers_1.getRegisterString)(this.rt).toUpperCase()}, $${(0, registers_1.getRegisterString)(this.rs).toUpperCase()}, $${(0, registers_1.getRegisterString)(this.rd).toUpperCase()}`;
+        return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()}, $${getRegisterString(this.rs).toUpperCase()}, $${getRegisterString(this.rd).toUpperCase()}`;
+    }
+    toBitString() {
+        return new BitString(32, this.opcode.getValue() +
+            this.rs.getValue() +
+            this.rt.getValue() +
+            this.rd.getValue() +
+            this.shamt.getValue() +
+            this.funct.getValue());
     }
 }
-exports.MIPS32_R_TYPE_INSTRUCTION_INSTANCE = MIPS32_R_TYPE_INSTRUCTION_INSTANCE;
-class MIPS32_I_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
+export class MIPS32_I_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
     rs;
     rt;
     imm;
@@ -52,11 +61,16 @@ class MIPS32_I_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
         this.imm = imm;
     }
     toString() {
-        return `${this.reference?.mnemonic.toUpperCase()} $${(0, registers_1.getRegisterString)(this.rt).toUpperCase()}, $${(0, registers_1.getRegisterString)(this.rs).toUpperCase()}, ${this.imm.toNumber()}`;
+        return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()}, $${getRegisterString(this.rs).toUpperCase()}, ${this.imm.toSigned().toNumber()}`;
+    }
+    toBitString() {
+        return new BitString(32, this.opcode.getValue() +
+            this.rs.getValue() +
+            this.rt.getValue() +
+            this.imm.getValue());
     }
 }
-exports.MIPS32_I_TYPE_INSTRUCTION_INSTANCE = MIPS32_I_TYPE_INSTRUCTION_INSTANCE;
-class MIPS32_J_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
+export class MIPS32_J_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
     addr;
     constructor(opcode, addr) {
         super(opcode);
@@ -65,12 +79,28 @@ class MIPS32_J_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
     toString() {
         return "pluh";
     }
+    toBitString() {
+        return new BitString(32, this.opcode.getValue() +
+            this.addr.getValue());
+    }
 }
-exports.MIPS32_J_TYPE_INSTRUCTION_INSTANCE = MIPS32_J_TYPE_INSTRUCTION_INSTANCE;
+function getReference(opcode, funct) {
+    let instr = MIPS_32_INSTRUCTION_SET.find((ref) => ref.opcode.toNumber() == opcode.toNumber());
+    if (instr == undefined)
+        throw new Error(`Unable to find Instruction with Opcode ${opcode.toHex()}`);
+    else if (instr.type == "R_TYPE") {
+        if (!funct)
+            throw new Error(`Unable to resolve R Type Instruction without funct`);
+        instr = MIPS_32_INSTRUCTION_SET.find((ref) => ref.opcode.toNumber() == opcode.toNumber() && ref.funct.toNumber() == funct.toNumber());
+        if (instr == undefined)
+            throw new Error(`Unable to Find R-Type instruction with Opcode ${opcode.toHex()} and funct ${funct.toHex()}`);
+    }
+    return instr;
+}
 /**
  * Fetch and Decode a MIPS 32 Bit instruction from a 32 character BitStream
  */
-function fromBitString(input) {
+export function fromBitString(input) {
     let opcode = input.subString(0, 6);
     let instr = getReference(opcode, input.subString(26, 32));
     switch (instr.type) {
@@ -91,17 +121,7 @@ function fromBitString(input) {
             return new MIPS32_J_TYPE_INSTRUCTION_INSTANCE(opcode, addr);
     }
 }
-function getReference(opcode, funct) {
-    let instr = mips_instruction_set_1.MIPS_32_INSTRUCTION_SET.find((ref) => ref.opcode.toNumber() == opcode.toNumber());
-    if (instr == undefined)
-        throw new Error(`Unable to find Instruction with Opcode ${opcode.toHex()}`);
-    else if (instr.type == "R_TYPE") {
-        if (!funct)
-            throw new Error(`Unable to resolve R Type Instruction without funct`);
-        instr = mips_instruction_set_1.MIPS_32_INSTRUCTION_SET.find((ref) => ref.opcode.toNumber() == opcode.toNumber() && ref.funct.toNumber() == funct.toNumber());
-        if (instr == undefined)
-            throw new Error(`Unable to Find R-Type instruction with Opcode ${opcode.toHex()} and funct ${funct.toHex()}`);
-    }
-    return instr;
+export function fromString(input) {
+    return undefined;
 }
 //# sourceMappingURL=mips_types.js.map

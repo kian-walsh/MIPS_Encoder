@@ -2,7 +2,7 @@
  * Contains all Logic for Displaying and Converting Register Values
  */
 
-import { Register } from "./mips_types";
+import { Register } from "./mips_types.js";
 
 export const REGISTERS = new Array(
     "zero",

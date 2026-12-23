@@ -1,4 +1,3 @@
-import { BitString } from "./bitstrings";
-import { fromBitString } from "./mips_types";
+import { decodeSequence } from "./main.js";
 
-console.log(fromBitString(new BitString(32, "00000001001010100100000000100000", "unsigned")).toString());
+console.log(decodeSequence("00100000000010000000000000000101001000000000100100000000000010100000000100001001010100000010000000000000000000000000000000001100", "binary"));

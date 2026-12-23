@@ -13,7 +13,13 @@ export declare class BitString<L extends number> {
     constructor(length: L, input: number, fmt?: "signed" | "unsigned");
     constructor(length: L, input: string, fmt?: "signed" | "unsigned");
     static fromString<L extends number, S extends string>(length: L, str: ValidBitString<S, L>, fmt?: "signed" | "unsigned"): BitString<L>;
+    /**
+     * Get the length of this bitstring
+     */
     getLength(): L;
+    /**
+     * Get the binary value of this bitstring
+     */
     getValue(): string;
     /**
   * Convert BitString to Hexadecimal Representation. Does NOT include the 0x Prefix
@@ -24,13 +30,6 @@ export declare class BitString<L extends number> {
      */
     toNumber(): number;
     /**
-     *
-     * @param other
-     * @returns
-     */
-    and(other: BitString<L>): BitString<L>;
-    add(other: BitString<L>): BitString<L>;
-    /**
      * Cast BitString to unsigned varient.
      */
     toUnsigned(): BitString<L>;
@@ -39,11 +38,18 @@ export declare class BitString<L extends number> {
      */
     toSigned(): BitString<L>;
     /**
-     * Extends BitString out by size places, substituting leading '0's into the most significance digits
+     * Extends BitString out by size places, substituting leading '0's into the most significance digits.
      */
     extend(size: number): BitString<number>;
+    /**
+     * Extend Bitstring out size places, substituing leading digits with whichever was the most significant digit.
+     */
     signExtend(size: number): BitString<number>;
+    /**
+     * Split a BitString into component substring between low and hi. Functions like `substring()`
+     */
     subString(low: number, high: number): BitString<number>;
+    static fromHex(input: string, size: number, fmt?: "signed" | "unsigned"): BitString<number>;
 }
 export {};
 //# sourceMappingURL=bitstrings.d.ts.map

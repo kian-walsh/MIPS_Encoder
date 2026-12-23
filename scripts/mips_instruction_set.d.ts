@@ -1,4 +1,4 @@
-import { BitString } from "./bitstrings";
+import { BitString } from "./bitstrings.js";
 export declare class MIPS32_INSTR_REFERENCE {
     name: string;
     mnemonic: string;
