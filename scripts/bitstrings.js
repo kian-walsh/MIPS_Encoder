@@ -79,13 +79,11 @@ export class BitString {
      * Convert BitString to `number` Type
      */
     toNumber() {
-        if (this.format === "unsigned") {
-            return parseInt(this.value, 2);
+        const num = parseInt(this.value, 2);
+        if (this.format === "unsigned" || this.value[0] !== "1") {
+            return num;
         }
-        else {
-            const shift = 32 - this.length;
-            return (parseInt(this.value, 2) << shift) >> shift;
-        }
+        return num - Math.pow(2, this.length);
     }
     /*
     //TODO add SUBTRACT, OR SHIFT LEFT and SHIFT RIGHT

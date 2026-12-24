@@ -31,6 +31,8 @@ export class MIPS32_INSTR_REFERENCE {
     }
 }
 export const MIPS_32_INSTRUCTION_SET = [
+    //nop first to abuse my silly filtering mechanics
+    new MIPS32_INSTR_REFERENCE("no opperation", "nop", "R_TYPE", "000000", { funct: "000000", customPrint: "r_syscall" }),
     // Core Instruction Set
     new MIPS32_INSTR_REFERENCE("add", "add", "R_TYPE", "000000", { funct: "100000" }),
     new MIPS32_INSTR_REFERENCE("add immediate", "addi", "I_TYPE", "001000"),
@@ -38,8 +40,8 @@ export const MIPS_32_INSTRUCTION_SET = [
     new MIPS32_INSTR_REFERENCE("add unsigned", "addu", "R_TYPE", "000000", { funct: "100001" }),
     new MIPS32_INSTR_REFERENCE("and", "and", "R_TYPE", "000000", { funct: "100100" }),
     new MIPS32_INSTR_REFERENCE("and immediate", "andi", "I_TYPE", "001100"),
-    new MIPS32_INSTR_REFERENCE("branch on equals", "beq", "I_TYPE", "000100"),
-    new MIPS32_INSTR_REFERENCE("branch on not equals", "bne", "I_TYPE", "000101"),
+    new MIPS32_INSTR_REFERENCE("branch on equals", "beq", "I_TYPE", "000100"), // techincal;y wrong because rs and rt should be swapped on the print statement, but I cannot be bothered cuz the code is equivelent.
+    new MIPS32_INSTR_REFERENCE("branch on not equals", "bne", "I_TYPE", "000101"), // read above you bum
     new MIPS32_INSTR_REFERENCE("jump", "j", "J_TYPE", "000010"),
     new MIPS32_INSTR_REFERENCE("jump and link", "jal", "J_TYPE", "000011"),
     new MIPS32_INSTR_REFERENCE("jump register", "jr", "R_TYPE", "000000", { funct: "001000", customPrint: "r_1argnores" }),

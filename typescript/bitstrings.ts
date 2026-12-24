@@ -98,13 +98,13 @@ export class BitString<L extends number> {
      * Convert BitString to `number` Type
      */
     public toNumber(): number {
-        if (this.format === "unsigned") {
-            return parseInt(this.value, 2);
-        } else {
-            const shift = 32 - this.length;
-            return (parseInt(this.value, 2) << shift) >> shift;
-        }
+    const num = parseInt(this.value, 2);
+    if (this.format === "unsigned" || this.value[0] !== "1") {
+        return num;
     }
+    return num - Math.pow(2, this.length);
+}
+
 
     /*
     //TODO add SUBTRACT, OR SHIFT LEFT and SHIFT RIGHT

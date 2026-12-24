@@ -47,9 +47,9 @@ export class MIPS32_R_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTA
             case "r_1argnores":
                 return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rs).toUpperCase()}`;
             case "r_shamt":
-                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rd).toUpperCase()}, $${getRegisterString(this.rt).toUpperCase()}, $${getRegisterString(this.shamt).toUpperCase()}`;
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rd).toUpperCase()}, $${getRegisterString(this.rt).toUpperCase()}, ${(this.shamt).toHex().toUpperCase()}`;
             case "r_syscall":
-                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rs).toUpperCase()}`;
+                return `${this.reference?.mnemonic.toUpperCase()}`;
             case "r_mf":
                 return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rd).toUpperCase()}`;
             default:
@@ -78,7 +78,7 @@ export class MIPS32_I_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTA
     toString() {
         switch (this.reference.args.customPrint) {
             case "i_1arg": return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()}, ${this.imm.toSigned().toNumber()}`;
-            case "i_mem": return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()} ${this.imm.toSigned().toNumber()}($${getRegisterString(this.rt).toUpperCase()})`;
+            case "i_mem": return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()}, ${this.imm.toSigned().toNumber()}($${getRegisterString(this.rs).toUpperCase()})`;
             default: return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()}, $${getRegisterString(this.rs).toUpperCase()}, ${this.imm.toSigned().toNumber()}`;
         }
     }
