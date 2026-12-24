@@ -33,7 +33,6 @@ export abstract class MIPS32_INSTRUCTION_INSTANCE{
      * Convert the MIPS instruction back to a 32 character bitstream
      */
     abstract toBitString():BitString<32>;
-    
 }
 /**
  * Respesentation of a specficic MIPS R_TYPE Instruction
@@ -54,7 +53,22 @@ export class MIPS32_R_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTA
     }
 
     toString(): string {
-        return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt)!.toUpperCase()}, $${getRegisterString(this.rs)!.toUpperCase()}, $${getRegisterString(this.rd)!.toUpperCase()}`
+        switch(this.reference!.args.customPrint!){
+            case "r_1arg":
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rs)!.toUpperCase()}, $${getRegisterString(this.rd)!.toUpperCase()}`;
+            case "r_nores":
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rs)!.toUpperCase()}, $${getRegisterString(this.rt)!.toUpperCase()}`;
+            case "r_1argnores":
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rs)!.toUpperCase()}`;
+            case "r_shamt":
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rd)!.toUpperCase()}, $${getRegisterString(this.rt)!.toUpperCase()}, $${getRegisterString(this.shamt)!.toUpperCase()}`;
+            case "r_syscall":
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rs)!.toUpperCase()}`
+            case "r_mf":
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rd)!.toUpperCase()}`
+            default:
+                return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt)!.toUpperCase()}, $${getRegisterString(this.rs)!.toUpperCase()}, $${getRegisterString(this.rd)!.toUpperCase()}`
+        }
     }
     toBitString(): BitString<32> {
         return new BitString(32,
@@ -78,7 +92,11 @@ export class MIPS32_I_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTA
         this.imm = imm
     }
     toString(): string {
-        return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt)!.toUpperCase()}, $${getRegisterString(this.rs)!.toUpperCase()}, ${this.imm.toSigned().toNumber()}`
+        switch(this.reference!.args!.customPrint){
+            case "i_1arg": return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()}, ${this.imm.toSigned().toNumber()}`
+            case "i_mem": return  `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt).toUpperCase()} ${this.imm.toSigned().toNumber()}($${getRegisterString(this.rt).toUpperCase()})`
+            default: return `${this.reference?.mnemonic.toUpperCase()} $${getRegisterString(this.rt)!.toUpperCase()}, $${getRegisterString(this.rs)!.toUpperCase()}, ${this.imm.toSigned().toNumber()}`
+        }
     }
     toBitString(): BitString<32> {
         return new BitString(32, 
@@ -95,8 +113,9 @@ export class MIPS32_J_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTA
         super(opcode);
         this.addr = addr;
     }
-    toString(): string {
-        return "pluh"
+    toString(pc:BitString<32> = new BitString(32, "00000000000000000000000000000000")): string {
+        //god I hate hexdecimal handling
+        return `${this.reference?.mnemonic.toUpperCase()} 0x${(new BitString(32,`${pc.subString(0, 4).getValue()}${this.addr.getValue()}00`)).toHex()}`
     }
     toBitString(): BitString<32> {
         return new BitString(32, 
@@ -106,12 +125,18 @@ export class MIPS32_J_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTA
     }
 
 }
+//export class MIPS32_FR_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE{
+
+//}
+//export class MIPS32_FI_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE{
+    
+//}
 function getReference(opcode:Opcode, funct?:BitString<6>):MIPS32_INSTR_REFERENCE{
     let instr = MIPS_32_INSTRUCTION_SET.find((ref) => ref.opcode.toNumber() == opcode.toNumber());
     if(instr == undefined) throw new Error(`Unable to find Instruction with Opcode ${opcode.toHex()}`);
     else if (instr.type == "R_TYPE"){
         if(!funct) throw new Error(`Unable to resolve R Type Instruction without funct`)
-        instr = MIPS_32_INSTRUCTION_SET.find((ref) => ref.opcode.toNumber() == opcode.toNumber() && ref.funct!.toNumber() == funct.toNumber())
+        instr = MIPS_32_INSTRUCTION_SET.find((ref) => ref.opcode.toNumber() == opcode.toNumber() && (new BitString(6,ref.args.funct!, "unsigned")).toNumber() == funct.toNumber())
         if(instr == undefined) throw new Error(`Unable to Find R-Type instruction with Opcode ${opcode.toHex()} and funct ${funct.toHex()}`);
     }
     return instr;
@@ -140,6 +165,8 @@ export function fromBitString(input:BitString<32>):MIPS32_INSTRUCTION_INSTANCE{
         case"J_TYPE":
             let addr = input.subString(6,32) as BitString<26>;
             return new MIPS32_J_TYPE_INSTRUCTION_INSTANCE(opcode,addr);
+        //case"FI_TYPE":
+        //case"FR_TYPE":
     }
 }
 export function fromString(input:string):MIPS32_INSTRUCTION_INSTANCE | undefined{

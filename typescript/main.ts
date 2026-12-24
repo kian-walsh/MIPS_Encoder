@@ -15,8 +15,9 @@ export function decodeSequence(input:string, format:"binary" | "hex"):string{
             for(const instr of instructions){
                 try {
                     str += fromBitString(new BitString(32, instr, "unsigned")) + " \n";
-                } catch {
+                } catch (e){
                     str += instr + "\n";
+                    console.error(e);
                 }
             }
             break;
@@ -25,8 +26,9 @@ export function decodeSequence(input:string, format:"binary" | "hex"):string{
             for(const instr of instrhex){
                 try {
                     str += fromBitString(BitString.fromHex(instr,32,"unsigned") as BitString<32>) + "\n";
-                } catch {
+                } catch(e) {
                     str += instr + "\n";
+                    console.error(e);
                 }
             }
             break;

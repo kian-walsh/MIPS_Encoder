@@ -13,8 +13,9 @@ export function decodeSequence(input, format) {
                 try {
                     str += fromBitString(new BitString(32, instr, "unsigned")) + " \n";
                 }
-                catch {
+                catch (e) {
                     str += instr + "\n";
+                    console.error(e);
                 }
             }
             break;
@@ -24,8 +25,9 @@ export function decodeSequence(input, format) {
                 try {
                     str += fromBitString(BitString.fromHex(instr, 32, "unsigned")) + "\n";
                 }
-                catch {
+                catch (e) {
                     str += instr + "\n";
+                    console.error(e);
                 }
             }
             break;

@@ -51,7 +51,7 @@ export declare class MIPS32_I_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTI
 export declare class MIPS32_J_TYPE_INSTRUCTION_INSTANCE extends MIPS32_INSTRUCTION_INSTANCE {
     addr: BitString<26>;
     constructor(opcode: Opcode, addr: BitString<26>);
-    toString(): string;
+    toString(pc?: BitString<32>): string;
     toBitString(): BitString<32>;
 }
 /**
